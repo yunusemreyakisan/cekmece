@@ -13,5 +13,6 @@ cp Icon/Cekmece.icns "$app/Contents/Resources/"
 swiftc -O -swift-version 6 -target arm64-apple-macosx27.0 Sources/*.swift -o "$app/Contents/MacOS/Cekmece"
 cp Info.plist "$app/Contents/Info.plist"
 identity=$(security find-identity -v -p codesigning | awk '/Apple Development/{print $2; exit}')
-codesign --force --sign "${identity:--}" "$app"
+# Hardened runtime: başka programlar uygulamaya kod yükleyip izinlerini kullanamasın.
+codesign --force --options runtime --sign "${identity:--}" "$app"
 echo "Hazır: $PWD/$app"
