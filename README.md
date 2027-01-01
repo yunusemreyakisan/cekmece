@@ -65,3 +65,7 @@ ditto build/Cekmece.app /Applications/Cekmece.app
 ```
 
 </details>
+
+<p align="center">
+  <sub><a href="LICENSE">MIT lisansı</a></sub>
+</p>
