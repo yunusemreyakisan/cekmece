@@ -45,7 +45,17 @@ Menü çubuğundaki çekmece tıklayınca açılır, panel kapanınca geri girer
 
 ## Kurulum
 
-macOS 27, Apple Silicon bir Mac ve Xcode gerekir.
+macOS 27 yüklü, Apple Silicon bir Mac gerekir.
+
+1. [Son sürümden](https://github.com/yunusemreyakisan/cekmece/releases/latest) `Cekmece-….dmg` dosyasını indir ve aç.
+2. **Cekmece**'yi yanındaki **Applications** klasörüne sürükle.
+3. Uygulamayı aç. macOS ilk seferde engellerse **Sistem Ayarları → Gizlilik ve Güvenlik**'te en alta in ve **Yine de Aç**'a bas.
+
+Üçüncü adım, uygulama Apple tarafından onaylanmadığı (notarize edilmediği) için gerekir ve her sürümde bir kez yapılır. Yeni sürüme geçince izinleri de yeniden vermen gerekebilir.
+
+### Kaynaktan derleme
+
+Xcode gerekir. Kendi derlediğin uygulamada macOS uyarı göstermez.
 
 ```sh
 gh repo clone yunusemreyakisan/cekmece
