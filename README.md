@@ -43,6 +43,12 @@
 
 ## Kurulum
 
+```sh
+brew install --cask yunusemreyakisan/tap/cekmece
+```
+
+Veya elle:
+
 1. [Son sürümü](https://github.com/yunusemreyakisan/cekmece/releases/latest) indir, **Cekmece**'yi **Applications** klasörüne sürükle.
 2. Aç. macOS engellerse **Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç**.
 3. Menü çubuğundaki çekmeceye tıkla ve adımları izle.
@@ -53,7 +59,7 @@
 <summary>Kaynaktan derle</summary>
 
 ```sh
-gh repo clone yunusemreyakisan/cekmece && cd cekmece
+git clone https://github.com/yunusemreyakisan/cekmece && cd cekmece
 ./build.sh
 ditto build/Cekmece.app /Applications/Cekmece.app
 ```
