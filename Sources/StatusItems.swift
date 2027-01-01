@@ -10,18 +10,18 @@ enum StatusItems {
         AXIsProcessTrustedWithOptions([prompt: true] as CFDictionary)
     }
 
-    static func count(pid: pid_t) -> Int { children(pid: pid).count }
+    /// Uygulama yanıt verdi ve hiç ikonu yok. Meşgul bir uygulama ikonsuz sayılmaz.
+    static func isEmpty(pid: pid_t) -> Bool { children(pid: pid)?.isEmpty ?? false }
 
     /// Uygulamanın tek ikonu menü çubuğuna yerleştiyse ona basar.
     static func press(pid: pid_t) -> Bool {
-        let items = children(pid: pid)
-        guard items.count == 1, let item = items.first, isPlaced(item) else { return false }
+        guard let items = children(pid: pid), items.count == 1, let item = items.first, isPlaced(item) else { return false }
         // Menü açıkken çağrı geri dönmeyebilir; zaman aşımı başarısızlık sayılmaz.
         let result = AXUIElementPerformAction(item, kAXPressAction as CFString)
         return result == .success || result == .cannotComplete
     }
 
-    static func isPlaced(pid: pid_t) -> Bool { children(pid: pid).contains(where: isPlaced) }
+    static func isPlaced(pid: pid_t) -> Bool { children(pid: pid)?.contains(where: isPlaced) ?? false }
 
     /// Uygulamanın açık menü ve açılır pencereleri.
     static func floatingWindows(pid: pid_t) -> Set<Int> {
@@ -35,13 +35,15 @@ enum StatusItems {
         })
     }
 
-    private static func children(pid: pid_t) -> [AXUIElement] {
+    /// Uygulama zamanında yanıt vermezse `nil`.
+    private static func children(pid: pid_t) -> [AXUIElement]? {
         let app = AXUIElementCreateApplication(pid)
         AXUIElementSetMessagingTimeout(app, 0.25)
         var bar: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(app, "AXExtrasMenuBar" as CFString, &bar) == .success, let bar else { return [] }
+        let result = AXUIElementCopyAttributeValue(app, "AXExtrasMenuBar" as CFString, &bar)
+        guard result == .success, let bar else { return result == .cannotComplete ? nil : [] }
         var items: CFTypeRef?
-        AXUIElementCopyAttributeValue(bar as! AXUIElement, kAXChildrenAttribute as CFString, &items)
+        guard AXUIElementCopyAttributeValue(bar as! AXUIElement, kAXChildrenAttribute as CFString, &items) != .cannotComplete else { return nil }
         return items as? [AXUIElement] ?? []
     }
 

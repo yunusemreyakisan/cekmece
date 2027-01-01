@@ -97,8 +97,9 @@ macOS 27'de menü çubuğunu tek bir sistem süreci (`MenuBarAgent`) çizer, iko
 | [`Drawer.swift`](Sources/Drawer.swift) | Çekmecenin durumu: gizleme, geçici gösterme, geri getirme |
 | [`StatusItems.swift`](Sources/StatusItems.swift) | Erişilebilirlik üzerinden ikonlara ulaşır |
 | [`DrawerView.swift`](Sources/DrawerView.swift) | Panel ve düzenleme ekranı |
+| [`DrawerPanel.swift`](Sources/DrawerPanel.swift) | Çekmecenin altında açılan pencere |
 | [`DrawerGlyph.swift`](Sources/DrawerGlyph.swift) | Menü çubuğundaki hareketli ikonun çizimi |
-| [`main.swift`](Sources/main.swift) | Uygulama girişi, panelin yeri ve animasyon |
+| [`main.swift`](Sources/main.swift) | Uygulama girişi, panelin konumu ve animasyon |
 | [`make-icon.swift`](Icon/make-icon.swift) | Uygulama ikonunu çizer |
 
 ## Bilinen sınırlar

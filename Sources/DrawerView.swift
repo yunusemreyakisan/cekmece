@@ -1,10 +1,14 @@
-import ServiceManagement
 import SwiftUI
 
 struct DrawerView: View {
     @Bindable var drawer: Drawer
+    var open: () -> Void = {}
     var close: () -> Void = {}
-    var canvasHeight: CGFloat? = 620
+    var canvasHeight: CGFloat? = DrawerPanel.size.height
+
+    /// Bundan uzun listeler kaydırılır; başlık ve kenar boşluklarıyla birlikte panele sığar.
+    private static let maxListHeight: CGFloat = 510
+    @State private var listHeight: CGFloat?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Namespace private var tiles
@@ -18,14 +22,16 @@ struct DrawerView: View {
             .frame(maxHeight: canvasHeight, alignment: .top)
             .animation(reduceMotion ? nil : .snappy(duration: 0.28), value: drawer.apps)
             .animation(reduceMotion ? nil : .snappy(duration: 0.28), value: drawer.isEditing)
-            .onExitCommand(perform: close)
     }
 
     @ViewBuilder private var content: some View {
         if !drawer.hasAccess {
             SetupStep(symbol: nil, title: "Menü çubuğunu toparla",
                       text: "Çekmece, hangi ikonların görüneceğini macOS’in kendi listesinden ayarlar. Açılan pencerede o dosyayı seçmen yeterli.",
-                      action: "Dosyayı Seç…") { close(); drawer.requestAccess() }
+                      action: "Dosyayı Seç…") {
+                close()
+                if drawer.requestAccess() { open() }
+            }
         } else if drawer.wantsTrust {
             SetupStep(symbol: "cursorarrow.click.2", title: "Gizli ikonlar tek tıkla açılsın",
                       text: "Erişilebilirlik izniyle, çekmecedeki bir uygulamaya tıkladığında menüsü hemen açılır. İzin vermezsen ikon 10 saniyeliğine görünür, kendin tıklarsın.",
@@ -33,7 +39,12 @@ struct DrawerView: View {
         } else {
             VStack(alignment: .leading, spacing: 12) {
                 header
-                if drawer.isEditing { editor } else { shelf }
+                ScrollView {
+                    Group { if drawer.isEditing { editor } else { shelf } }
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { listHeight = $0 }
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .frame(height: listHeight.map { min($0, Self.maxListHeight) })
             }
         }
     }
@@ -42,7 +53,7 @@ struct DrawerView: View {
         HStack(spacing: 6) {
             Text(drawer.isEditing ? "Düzenle" : "Çekmece").font(.system(size: 15, weight: .semibold))
             Spacer()
-            if !drawer.isEditing { OptionsMenu(drawer: drawer) }
+            if !drawer.isEditing { OptionsMenu(drawer: drawer, close: close) }
             Button { drawer.isEditing.toggle() } label: {
                 Image(systemName: drawer.isEditing ? "checkmark" : "pencil").frame(width: 28, height: 28).contentShape(.circle)
             }
@@ -130,12 +141,12 @@ private struct Tile: View {
 
 private struct OptionsMenu: View {
     let drawer: Drawer
-    @State private var opensAtLogin = SMAppService.mainApp.status == .enabled
+    let close: () -> Void
 
     var body: some View {
         Menu {
-            Toggle("Oturum Açılınca Başlat", isOn: Binding(get: { opensAtLogin }, set: setLogin))
-            if !drawer.isTrusted { Button("Tek Tıkla Açmaya İzin Ver…") { StatusItems.requestTrust() } }
+            Toggle("Oturum Açılınca Başlat", isOn: Binding(get: { drawer.opensAtLogin }, set: setLogin))
+            if !drawer.isTrusted { Button("Tek Tıkla Açmaya İzin Ver…") { close(); StatusItems.requestTrust() } }
             Button("Hepsini Menü Çubuğuna Çıkar") { drawer.showAll() }.disabled(drawer.hidden.isEmpty)
             Divider()
             Button("Çekmece’den Çık") { NSApp.terminate(nil) }
@@ -147,8 +158,14 @@ private struct OptionsMenu: View {
     }
 
     private func setLogin(_ on: Bool) {
-        do { try on ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister() } catch { NSAlert(error: error).runModal() }
-        opensAtLogin = SMAppService.mainApp.status == .enabled
+        do {
+            try drawer.setOpensAtLogin(on)
+        } catch {
+            // Uyarı panelin arkasında kalmasın.
+            close()
+            NSApp.activate()
+            NSAlert(error: error).runModal()
+        }
     }
 }
 

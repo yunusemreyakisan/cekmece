@@ -1,9 +1,4 @@
 import AppKit
-import SwiftUI
-
-final class DrawerPanel: NSPanel {
-    override var canBecomeKey: Bool { true }
-}
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -23,16 +18,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         item.button?.target = self
         item.button?.action = #selector(toggle)
 
-        panel = DrawerPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        panel.isOpaque = false
-        panel.backgroundColor = .clear
-        panel.hasShadow = false
-        // Yoksa macOS paneli kendisi gizler ve menü çubuğundaki çekmece açık kalır.
-        panel.hidesOnDeactivate = false
-        panel.level = .popUpMenu
-        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-        panel.contentView = NSHostingView(rootView: DrawerView(drawer: drawer) { [weak self] in self?.close() })
-        panel.setContentSize(NSSize(width: 360, height: 620))
+        let view = DrawerView(drawer: drawer, open: { [weak self] in self?.open() }, close: { [weak self] in self?.close() })
+        panel = DrawerPanel(content: view) { [weak self] in self?.close() }
 
         for name in [NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification] {
             NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(appsChanged), name: name, object: nil)
@@ -73,7 +60,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
               let screen = NSScreen.screens.first(where: { $0.frame.intersects(anchor) }) ?? NSScreen.main else { return }
         let size = panel.frame.size
         let x = min(max(anchor.midX - size.width / 2, screen.frame.minX), screen.frame.maxX - size.width)
-        panel.setFrameOrigin(NSPoint(x: x, y: screen.visibleFrame.maxY - size.height + 6))
+        // Menü çubuğu otomatik gizleniyorsa `visibleFrame` onu hesaba katmaz.
+        let barBottom = min(screen.visibleFrame.maxY, anchor.minY)
+        panel.setFrameOrigin(NSPoint(x: x, y: barBottom - size.height + 6))
         panel.makeKeyAndOrderFront(nil)
         slide(to: 1)
         outsideClicks = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
